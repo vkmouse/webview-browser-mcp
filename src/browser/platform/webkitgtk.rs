@@ -38,13 +38,19 @@ pub fn prepare_process() {
 
 /// 沒有圖形顯示時 GTK 會直接 panic；先檢查，給一個看得懂的錯誤。
 pub fn check_display() -> Result<(), String> {
-    let has = |key: &str| std::env::var_os(key).map(|v| !v.is_empty()).unwrap_or(false);
+    let has = |key: &str| {
+        std::env::var_os(key)
+            .map(|v| !v.is_empty())
+            .unwrap_or(false)
+    };
     if has("DISPLAY") || has("WAYLAND_DISPLAY") {
         Ok(())
     } else {
-        Err("找不到圖形顯示（DISPLAY 沒有設定）。沒有桌面的機器請先啟動虛擬桌面，\
+        Err(
+            "找不到圖形顯示（DISPLAY 沒有設定）。沒有桌面的機器請先啟動虛擬桌面，\
              例如 `Xvfb :1 -screen 0 1280x800x24 &`，再設 `DISPLAY=:1`。"
-            .to_string())
+                .to_string(),
+        )
     }
 }
 
@@ -150,7 +156,11 @@ fn capture_screenshot(
     Ok(())
 }
 
-fn encode_snapshot(surface: gtk::cairo::Surface, scale: f64, quality: u8) -> Result<String, String> {
+fn encode_snapshot(
+    surface: gtk::cairo::Surface,
+    scale: f64,
+    quality: u8,
+) -> Result<String, String> {
     let mut image = gtk::cairo::ImageSurface::try_from(surface)
         .map_err(|_| "the snapshot is not an image surface".to_string())?;
     match image.format() {
@@ -163,7 +173,9 @@ fn encode_snapshot(surface: gtk::cairo::Surface, scale: f64, quality: u8) -> Res
     }
     let (width, height, stride) = (width as u32, height as u32, stride as usize);
     let rgb = {
-        let data = image.data().map_err(|e| format!("cannot read the snapshot: {e}"))?;
+        let data = image
+            .data()
+            .map_err(|e| format!("cannot read the snapshot: {e}"))?;
         bgra_to_rgb(&data, width, height, stride)
     };
     let buffer = image::RgbImage::from_raw(width, height, rgb)
@@ -178,7 +190,12 @@ fn encode_snapshot(surface: gtk::cairo::Surface, scale: f64, quality: u8) -> Res
 
     let mut jpeg = Vec::new();
     image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg, quality)
-        .encode(buffer.as_raw(), out_w, out_h, image::ExtendedColorType::Rgb8)
+        .encode(
+            buffer.as_raw(),
+            out_w,
+            out_h,
+            image::ExtendedColorType::Rgb8,
+        )
         .map_err(|e| format!("cannot encode the snapshot: {e}"))?;
     Ok(base64::engine::general_purpose::STANDARD.encode(jpeg))
 }
@@ -196,7 +213,7 @@ fn bgra_to_rgb(data: &[u8], width: u32, height: u32, stride: usize) -> Vec<u8> {
     let mut rgb = Vec::with_capacity(width as usize * height as usize * 3);
     for row in 0..height as usize {
         let line = &data[row * stride..row * stride + width as usize * 4];
-        for px in line.chunks_exact(4) {
+        for px in line.as_chunks::<4>().0 {
             let white = 255 - px[3];
             rgb.push(px[2].saturating_add(white));
             rgb.push(px[1].saturating_add(white));
@@ -250,7 +267,9 @@ fn dispatch_mouse_event(
 /// 合成一個 GDK 滑鼠事件，直接送給 WebView。座標是 CSS 像素（WebView 左上角為原點），
 /// 縮放比例 1 時就是 GTK 的邏輯像素。
 fn synthesize_mouse(widget: &gtk::Widget, kind: Mouse, x: f64, y: f64) -> Result<(), String> {
-    let window = widget.window().ok_or("the browser view has no window yet")?;
+    let window = widget
+        .window()
+        .ok_or("the browser view has no window yet")?;
     let pointer = window
         .display()
         .default_seat()
@@ -307,7 +326,7 @@ fn synthesize_mouse(widget: &gtk::Widget, kind: Mouse, x: f64, y: f64) -> Result
                 e.button = 1;
                 // 放開的那一刻，左鍵還算是按著的狀態。
                 e.state = if kind == Mouse::Release {
-                    gdk::ffi::GDK_BUTTON1_MASK as u32
+                    gdk::ffi::GDK_BUTTON1_MASK
                 } else {
                     0
                 };
@@ -338,7 +357,10 @@ mod tests {
     #[test]
     fn numbers_and_booleans_keep_their_type() {
         let v: Value = serde_json::from_str(&evaluate_result("12")).unwrap();
-        assert_eq!((v["result"]["type"].as_str(), v["result"]["value"].as_i64()), (Some("number"), Some(12)));
+        assert_eq!(
+            (v["result"]["type"].as_str(), v["result"]["value"].as_i64()),
+            (Some("number"), Some(12))
+        );
         let v: Value = serde_json::from_str(&evaluate_result("true")).unwrap();
         assert_eq!(v["result"]["type"], "boolean");
     }
@@ -364,7 +386,10 @@ mod tests {
             0, 0, 0, 0, // 全透明 → 白色
             9, 9, 9, 9, // padding
         ];
-        assert_eq!(bgra_to_rgb(&data, 2, 1, 12), vec![30, 20, 10, 255, 255, 255]);
+        assert_eq!(
+            bgra_to_rgb(&data, 2, 1, 12),
+            vec![30, 20, 10, 255, 255, 255]
+        );
     }
 
     #[test]

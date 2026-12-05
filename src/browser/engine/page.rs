@@ -52,8 +52,14 @@ mod tests {
 
     #[test]
     fn adds_http_for_localhost() {
-        assert_eq!(normalize_url("localhost:3000").unwrap(), "http://localhost:3000");
-        assert_eq!(normalize_url("127.0.0.1:8080/x").unwrap(), "http://127.0.0.1:8080/x");
+        assert_eq!(
+            normalize_url("localhost:3000").unwrap(),
+            "http://localhost:3000"
+        );
+        assert_eq!(
+            normalize_url("127.0.0.1:8080/x").unwrap(),
+            "http://127.0.0.1:8080/x"
+        );
         assert_eq!(normalize_url("LOCALHOST").unwrap(), "http://LOCALHOST");
     }
 
@@ -65,7 +71,10 @@ mod tests {
 
     #[test]
     fn trims_surrounding_whitespace() {
-        assert_eq!(normalize_url("  example.com \n").unwrap(), "https://example.com");
+        assert_eq!(
+            normalize_url("  example.com \n").unwrap(),
+            "https://example.com"
+        );
     }
 
     #[test]
@@ -100,20 +109,39 @@ mod tests {
         }
     }
 
-
     #[test]
     fn lookalike_hosts_are_not_treated_as_local() {
-        assert_eq!(normalize_url("localhost.evil.com").unwrap(), "https://localhost.evil.com");
-        assert_eq!(normalize_url("localhost-x.com/a").unwrap(), "https://localhost-x.com/a");
-        assert_eq!(normalize_url("127.0.0.1.evil.com").unwrap(), "https://127.0.0.1.evil.com");
-        assert_eq!(normalize_url("localhost/a?b=c").unwrap(), "http://localhost/a?b=c");
-        assert_eq!(normalize_url("localhost?x=1").unwrap(), "http://localhost?x=1");
+        assert_eq!(
+            normalize_url("localhost.evil.com").unwrap(),
+            "https://localhost.evil.com"
+        );
+        assert_eq!(
+            normalize_url("localhost-x.com/a").unwrap(),
+            "https://localhost-x.com/a"
+        );
+        assert_eq!(
+            normalize_url("127.0.0.1.evil.com").unwrap(),
+            "https://127.0.0.1.evil.com"
+        );
+        assert_eq!(
+            normalize_url("localhost/a?b=c").unwrap(),
+            "http://localhost/a?b=c"
+        );
+        assert_eq!(
+            normalize_url("localhost?x=1").unwrap(),
+            "http://localhost?x=1"
+        );
     }
 
     #[test]
     fn odd_scheme_spellings_never_become_a_dangerous_address() {
         // 沒有被明確擋下的寫法，補上 https:// 之後主機名稱 / 連接埠會不合法，不會變成可執行的網址。
-        for odd in ["java\tscript:alert(1)", "vbscript:x", "blob:https://a.com/x", "view-source:https://a.com"] {
+        for odd in [
+            "java\tscript:alert(1)",
+            "vbscript:x",
+            "blob:https://a.com/x",
+            "view-source:https://a.com",
+        ] {
             match normalize_url(odd) {
                 Err(_) => {}
                 Ok(url) => assert!(url.starts_with("https://"), "{odd} -> {url}"),

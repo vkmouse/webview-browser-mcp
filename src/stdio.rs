@@ -51,7 +51,8 @@ pub async fn serve(bridge: Arc<ToolBridge>) {
                 let msg: Value = match serde_json::from_str(&line) {
                     Ok(v) => v,
                     Err(_) => {
-                        let _ = tx.send(rpc_error(&Value::Null, ERR_PARSE, "Parse error").to_string());
+                        let _ =
+                            tx.send(rpc_error(&Value::Null, ERR_PARSE, "Parse error").to_string());
                         continue;
                     }
                 };
@@ -81,7 +82,11 @@ pub async fn serve(bridge: Arc<ToolBridge>) {
 /// `notifications/cancelled` 等）與 client 的 response 一律不回。
 async fn handle(bridge: &ToolBridge, msg: Value) -> Option<Value> {
     if !msg.is_object() {
-        return Some(rpc_error(&Value::Null, ERR_INVALID_REQUEST, "Invalid Request"));
+        return Some(rpc_error(
+            &Value::Null,
+            ERR_INVALID_REQUEST,
+            "Invalid Request",
+        ));
     }
     if !is_request(&msg) {
         return None;
@@ -143,9 +148,12 @@ mod tests {
     #[tokio::test]
     async fn initialize_echoes_protocol_version_and_advertises_tools_only() {
         let gw = bridge(false);
-        let r = handle(&gw, req(1, "initialize", json!({ "protocolVersion": "2025-03-26" })))
-            .await
-            .unwrap();
+        let r = handle(
+            &gw,
+            req(1, "initialize", json!({ "protocolVersion": "2025-03-26" })),
+        )
+        .await
+        .unwrap();
         assert_eq!(r["id"], 1);
         assert_eq!(r["result"]["protocolVersion"], "2025-03-26");
         assert!(r["result"]["capabilities"]["tools"].is_object());
@@ -181,7 +189,9 @@ mod tests {
         let r = handle(&gw, req(3, "tools/list", json!({}))).await.unwrap();
         let tools = r["result"]["tools"].as_array().unwrap();
         assert!(!tools.is_empty());
-        assert!(tools.iter().all(|t| t["name"].as_str().unwrap().starts_with("browser_")));
+        assert!(tools
+            .iter()
+            .all(|t| t["name"].as_str().unwrap().starts_with("browser_")));
         let names: Vec<&str> = tools.iter().map(|t| t["name"].as_str().unwrap()).collect();
         assert!(names.contains(&"browser_navigate"));
         // 沒開 WEBVIEW_BROWSER_VISION 時不能出現截圖 / 座標點擊。
@@ -204,9 +214,16 @@ mod tests {
     #[tokio::test]
     async fn unknown_tool_is_invalid_params() {
         let gw = bridge(false);
-        let r = handle(&gw, req(4, "tools/call", json!({ "name": "no_such_tool", "arguments": {} })))
-            .await
-            .unwrap();
+        let r = handle(
+            &gw,
+            req(
+                4,
+                "tools/call",
+                json!({ "name": "no_such_tool", "arguments": {} }),
+            ),
+        )
+        .await
+        .unwrap();
         assert_eq!(r["error"]["code"], ERR_INVALID_PARAMS);
     }
 
@@ -215,7 +232,11 @@ mod tests {
         let gw = bridge(false);
         let r = handle(
             &gw,
-            req(5, "tools/call", json!({ "name": "browser_snapshot", "arguments": {} })),
+            req(
+                5,
+                "tools/call",
+                json!({ "name": "browser_snapshot", "arguments": {} }),
+            ),
         )
         .await
         .unwrap();
@@ -226,7 +247,9 @@ mod tests {
     #[tokio::test]
     async fn unknown_method_is_method_not_found() {
         let gw = bridge(false);
-        let r = handle(&gw, req(6, "resources/list", json!({}))).await.unwrap();
+        let r = handle(&gw, req(6, "resources/list", json!({})))
+            .await
+            .unwrap();
         assert_eq!(r["error"]["code"], ERR_METHOD_NOT_FOUND);
     }
 

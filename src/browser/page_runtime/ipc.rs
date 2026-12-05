@@ -163,7 +163,9 @@ mod tests {
 
     #[test]
     fn boot_message_reports_the_channel_and_url() {
-        let m = parse_json(json!({ "t": TOKEN, "kind": "boot", "via": "webview2", "url": "https://a.com/" }));
+        let m = parse_json(
+            json!({ "t": TOKEN, "kind": "boot", "via": "webview2", "url": "https://a.com/" }),
+        );
         assert_eq!(
             m,
             Ok(PageMessage::Boot {
@@ -175,7 +177,10 @@ mod tests {
 
     #[test]
     fn boot_message_with_a_bad_token_is_ignored() {
-        let m = parse(&json!({ "t": "wrong", "kind": "boot", "via": "ipc" }).to_string(), TOKEN);
+        let m = parse(
+            &json!({ "t": "wrong", "kind": "boot", "via": "ipc" }).to_string(),
+            TOKEN,
+        );
         assert_eq!(m, Err(Ignored::BadToken));
     }
 
@@ -199,13 +204,18 @@ mod tests {
             text: "unknown error".into(),
             is_error: true,
         });
-        assert_eq!(parse_json(json!({ "t": TOKEN, "id": 4, "ok": false })), expected);
+        assert_eq!(
+            parse_json(json!({ "t": TOKEN, "id": 4, "ok": false })),
+            expected
+        );
         assert_eq!(parse_json(json!({ "t": TOKEN, "id": 4 })), expected);
     }
 
     #[test]
     fn page_report_carries_url_and_title() {
-        let m = parse_json(json!({ "t": TOKEN, "kind": "page", "url": "https://a.com/", "title": "A" }));
+        let m = parse_json(
+            json!({ "t": TOKEN, "kind": "page", "url": "https://a.com/", "title": "A" }),
+        );
         assert_eq!(
             m,
             Ok(PageMessage::Page {
@@ -245,7 +255,10 @@ mod tests {
 
     #[test]
     fn message_without_a_numeric_id_is_unrecognized() {
-        assert_eq!(parse_json(json!({ "t": TOKEN })), Err(Ignored::Unrecognized));
+        assert_eq!(
+            parse_json(json!({ "t": TOKEN })),
+            Err(Ignored::Unrecognized)
+        );
         assert_eq!(
             parse_json(json!({ "t": TOKEN, "id": "7", "ok": true })),
             Err(Ignored::Unrecognized)

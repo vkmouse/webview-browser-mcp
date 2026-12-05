@@ -2,6 +2,7 @@
 # （browser-data/ 內有登入狀態與 cookie，白名單模式下不會被收進 git）
 /*
 !/.gitignore
+!/.gitattributes
 !/build.bat
 !/README.md
 !/WebView2Loader.dll

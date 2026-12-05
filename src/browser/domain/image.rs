@@ -31,7 +31,9 @@ pub fn jpeg_size(buf: &[u8]) -> Option<(u32, u32)> {
 
 /// base64 字串解碼後，讀出 JPEG 的 `(寬, 高)`。
 pub fn jpeg_size_from_base64(data: &str) -> Option<(u32, u32)> {
-    let bytes = base64::engine::general_purpose::STANDARD.decode(data).ok()?;
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(data)
+        .ok()?;
     jpeg_size(&bytes)
 }
 

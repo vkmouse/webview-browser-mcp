@@ -1,0 +1,5 @@
+# 原始碼與文件一律用 LF。
+* text=auto eol=lf
+# Windows 批次檔與 repo 裡既有的內容維持原樣（CRLF），git 不轉換。
+*.bat -text
+*.dll binary

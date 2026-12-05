@@ -12,6 +12,8 @@ pub const EXPANDED_HEIGHT: u32 = 140;
 /// 面板折疊時的高度，也就是前端 `StatusBar.vue` 的高度。
 pub const COLLAPSED_HEIGHT: u32 = 40;
 
+const _: () = assert!(COLLAPSED_HEIGHT < EXPANDED_HEIGHT);
+
 /// 一塊矩形區域（左上角 + 大小）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Area {
@@ -65,7 +67,6 @@ mod tests {
 
     #[test]
     fn collapsed_panel_is_shorter_than_expanded() {
-        assert!(COLLAPSED_HEIGHT < EXPANDED_HEIGHT);
         assert_eq!(panel_height(false), EXPANDED_HEIGHT);
         assert_eq!(panel_height(true), COLLAPSED_HEIGHT);
     }
@@ -112,7 +113,11 @@ mod tests {
                 let s = split(w, h, collapsed);
                 assert_eq!(s.ui.y, 0);
                 assert_eq!(s.browser.y, s.ui.height, "瀏覽器緊接在面板下面");
-                assert_eq!(s.ui.height + s.browser.height, h, "上下加起來剛好是視窗高度");
+                assert_eq!(
+                    s.ui.height + s.browser.height,
+                    h,
+                    "上下加起來剛好是視窗高度"
+                );
                 assert_eq!(s.ui.width, w);
                 assert_eq!(s.browser.width, w);
             }

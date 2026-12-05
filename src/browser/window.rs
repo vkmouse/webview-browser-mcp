@@ -21,11 +21,11 @@ use tao::window::{Window, WindowBuilder};
 use wry::WebViewBuilderExtUnix;
 use wry::{NewWindowResponse, PageLoadEvent, WebContext, WebViewBuilder};
 
+use crate::browser::bridge::ToolBridge;
 use crate::browser::domain::events::UserEvent;
 use crate::browser::domain::models::AppInfo;
 use crate::browser::domain::settings::BrowserSettings;
 use crate::browser::engine::service::BrowserService;
-use crate::browser::bridge::ToolBridge;
 use crate::browser::host::WryHost;
 use crate::browser::{page_runtime, shell, ui_bridge};
 
@@ -233,11 +233,9 @@ impl BrowserApp {
             *control_flow = ControlFlow::Wait;
 
             match event {
-                Event::UserEvent(UserEvent::ToolCall {
-                    rpc_id,
-                    name,
-                    args,
-                }) => svc.handle_tool_call(rpc_id, &name, &args),
+                Event::UserEvent(UserEvent::ToolCall { rpc_id, name, args }) => {
+                    svc.handle_tool_call(rpc_id, &name, &args)
+                }
                 Event::UserEvent(UserEvent::OpenUrl(url)) => svc.open_url(&url),
                 Event::UserEvent(UserEvent::Cdp { id, result }) => svc.on_cdp_result(id, result),
                 Event::UserEvent(UserEvent::Timeout(id)) => svc.on_timeout(id),

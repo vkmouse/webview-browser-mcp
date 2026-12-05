@@ -1,22 +1,32 @@
 # webview-browser-mcp
 
-一個內建瀏覽器視窗（WebView2）的 MCP server，**只走 stdio**。讓 AI 能看見並操作一個真實的瀏覽器：
+一個內建瀏覽器視窗（Windows 用 WebView2、Linux 用 WebKitGTK）的 MCP server，**只走 stdio**。讓 AI 能看見並操作一個真實的瀏覽器：
 開網頁、讀頁面、點擊、輸入、截圖。登入狀態會保留，所以可以操作需要登入的網站。
 
 它只是一個普通的 stdio MCP server，不認得任何其他專案：誰來啟動它都一樣
 （`claude mcp add`、其他 MCP client，或被某個匯整器當成子行程）。
 
-- 只支援 **Windows**（WebView2）。非 Windows 只能編純邏輯與跑測試，執行時會直接報錯離開。
+- 支援 **Windows**（WebView2）與 **Linux**（WebKitGTK，需要 X11 顯示；沒有桌面時可用 Xvfb）。
+  其他平台（例如 macOS）只能編純邏輯與跑測試，執行時會直接報錯離開。
 - 由 client 啟動、client 結束（stdin 關閉）時視窗一起關閉。
 - stdout 只放協定訊息，log 全部走 stderr。
 
 ## 建置
+
+**Windows**（Docker 跨編譯）：
 
 ```powershell
 build.bat      # 建 UI → Docker 跨編譯 → target\x86_64-pc-windows-gnu\release\webview-browser-mcp.exe
 ```
 
 `WebView2Loader.dll` 要和 exe 放在一起（`build.bat` 會複製）。
+
+**Linux**（Ubuntu 22.04 以上；需要 `libwebkit2gtk-4.1-dev`、`libgtk-3-dev`、`libsoup-3.0-dev` 等編譯依賴）：
+
+```bash
+(cd browser-ui && npm ci && npm run build)   # 先建 UI；cargo 編譯時會把 browser-ui/dist 內嵌進去
+cargo build --release                        # → target/release/webview-browser-mcp
+```
 
 ## 使用
 
@@ -39,7 +49,7 @@ claude mcp add --scope user browser -- "D:\tools\webview-browser-mcp.exe" --visi
 | 旗標 | 環境變數 | 預設 | 說明 |
 |---|---|---|---|
 | `--vision` | `WEBVIEW_BROWSER_VISION=1` | 關 | 提供選配的 `browser_screenshot` / `browser_click_at`。環境變數只有值恰好是 `1` 才算開 |
-| `--data-dir <path>` | `WEBVIEW_BROWSER_DATA_DIR` | `%LOCALAPPDATA%\webview-browser-mcp\browser-data` | 登入狀態 / cookie 資料夾（沒有 `LOCALAPPDATA` 時用暫存資料夾） |
+| `--data-dir <path>` | `WEBVIEW_BROWSER_DATA_DIR` | Windows：`%LOCALAPPDATA%\webview-browser-mcp\browser-data`；Linux：`$XDG_DATA_HOME`（沒有就用 `~/.local/share`）下的 `webview-browser-mcp/browser-data` | 登入狀態 / cookie 資料夾（以上都沒有時用暫存資料夾） |
 | `--stdio` | — | — | 接受並忽略（本來就只走 stdio；保留是為了不讓舊的 `claude mcp add` 指令壞掉） |
 | `-h`, `--help` | — | — | 顯示說明 |
 
@@ -109,13 +119,17 @@ src/
     ├── engine/    引擎：工具邏輯（純邏輯，不碰 WebView）
     ├── host.rs    engine 對外的真實實作（WebView、計時執行緒）
     ├── window.rs  視窗與事件迴圈
-    └── …
+    ├── platform/  Windows（WebView2）與 Linux（WebKitGTK）的差異
+    └── …          domain/、page_runtime/、shell/、ui_bridge.rs（各層用途見 browser/mod.rs 開頭的文件註解）
 browser-ui/        Vue 狀態面板（build 後內嵌進 exe）
 ```
 
+行數較多的單元測試放在各模組旁的 `<模組>/tests.rs`（例如 `engine/navigation/tests.rs`），其餘留在檔案內的 `mod tests`。
+
 ## 開發
 
-- 測試：`cargo test`（Linux / Windows 都能跑；Linux 只編純邏輯）。
+- 測試：`cargo test`（Linux / Windows 都能跑；要先 `npm run build` 產生 `browser-ui/dist`）。
+- 靜態檢查：`cargo clippy --all-targets`、`cargo fmt --check`、`(cd browser-ui && npm run type-check)`。
 - Windows 專用的部分在 Linux 上可用 `cargo check --target x86_64-pc-windows-gnu --tests` 檢查
   （需要先 `npm run build` 產生 `browser-ui/dist`，`include_dir!` 要用）。
 - 頁面內的 `runtime.js` 有用 Edge 實測的檢查：`node src/browser/page_runtime/check/run.mjs`（找不到 Edge 時設 `BROWSER_PATH`）。

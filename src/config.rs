@@ -98,13 +98,16 @@ where
     let data_dir = data_dir_flag
         .or_else(|| env("WEBVIEW_BROWSER_DATA_DIR").map(PathBuf::from))
         .or_else(|| {
-            env("LOCALAPPDATA").map(|base| PathBuf::from(base).join(APP_DIR_NAME).join("browser-data"))
+            env("LOCALAPPDATA")
+                .map(|base| PathBuf::from(base).join(APP_DIR_NAME).join("browser-data"))
         })
         // Linux：照 XDG 規範放在 $XDG_DATA_HOME，沒有的話用 ~/.local/share。
         .or_else(|| {
             env("XDG_DATA_HOME")
                 .map(PathBuf::from)
-                .or_else(|| env("HOME").map(|home| PathBuf::from(home).join(".local").join("share")))
+                .or_else(|| {
+                    env("HOME").map(|home| PathBuf::from(home).join(".local").join("share"))
+                })
                 .map(|base| base.join(APP_DIR_NAME).join("browser-data"))
         })
         .unwrap_or_else(|| std::env::temp_dir().join(APP_DIR_NAME).join("browser-data"));
@@ -149,14 +152,19 @@ mod tests {
         let c = cfg(&[], &[]);
         assert_eq!(
             c.data_dir,
-            std::env::temp_dir().join("webview-browser-mcp").join("browser-data")
+            std::env::temp_dir()
+                .join("webview-browser-mcp")
+                .join("browser-data")
         );
     }
 
     #[test]
     fn on_linux_the_data_dir_follows_xdg_then_home() {
         let c = cfg(&[], &[("XDG_DATA_HOME", "/x/share"), ("HOME", "/home/me")]);
-        assert_eq!(c.data_dir, PathBuf::from("/x/share/webview-browser-mcp/browser-data"));
+        assert_eq!(
+            c.data_dir,
+            PathBuf::from("/x/share/webview-browser-mcp/browser-data")
+        );
         let c = cfg(&[], &[("HOME", "/home/me")]);
         assert_eq!(
             c.data_dir,
@@ -166,8 +174,20 @@ mod tests {
 
     #[test]
     fn localappdata_wins_over_xdg_and_home() {
-        let c = cfg(&[], &[("LOCALAPPDATA", "C:\\L"), ("XDG_DATA_HOME", "/x"), ("HOME", "/h")]);
-        assert_eq!(c.data_dir, PathBuf::from("C:\\L").join("webview-browser-mcp").join("browser-data"));
+        let c = cfg(
+            &[],
+            &[
+                ("LOCALAPPDATA", "C:\\L"),
+                ("XDG_DATA_HOME", "/x"),
+                ("HOME", "/h"),
+            ],
+        );
+        assert_eq!(
+            c.data_dir,
+            PathBuf::from("C:\\L")
+                .join("webview-browser-mcp")
+                .join("browser-data")
+        );
     }
 
     #[test]
@@ -188,28 +208,48 @@ mod tests {
     fn the_flag_wins_over_the_environment_for_the_data_dir() {
         let c = cfg(
             &["--data-dir", "D:\\flag"],
-            &[("WEBVIEW_BROWSER_DATA_DIR", "D:\\env"), ("LOCALAPPDATA", "C:\\L")],
+            &[
+                ("WEBVIEW_BROWSER_DATA_DIR", "D:\\env"),
+                ("LOCALAPPDATA", "C:\\L"),
+            ],
         );
         assert_eq!(c.data_dir, PathBuf::from("D:\\flag"));
     }
 
     #[test]
     fn the_environment_wins_over_the_default_for_the_data_dir() {
-        let c = cfg(&[], &[("WEBVIEW_BROWSER_DATA_DIR", "D:\\env"), ("LOCALAPPDATA", "C:\\L")]);
+        let c = cfg(
+            &[],
+            &[
+                ("WEBVIEW_BROWSER_DATA_DIR", "D:\\env"),
+                ("LOCALAPPDATA", "C:\\L"),
+            ],
+        );
         assert_eq!(c.data_dir, PathBuf::from("D:\\env"));
     }
 
     #[test]
     fn data_dir_accepts_the_equals_form() {
-        assert_eq!(cfg(&["--data-dir=D:\\x"], &[]).data_dir, PathBuf::from("D:\\x"));
+        assert_eq!(
+            cfg(&["--data-dir=D:\\x"], &[]).data_dir,
+            PathBuf::from("D:\\x")
+        );
     }
 
     #[test]
     fn an_empty_environment_value_counts_as_unset() {
-        let c = cfg(&[], &[("WEBVIEW_BROWSER_DATA_DIR", "  "), ("LOCALAPPDATA", "C:\\L")]);
+        let c = cfg(
+            &[],
+            &[
+                ("WEBVIEW_BROWSER_DATA_DIR", "  "),
+                ("LOCALAPPDATA", "C:\\L"),
+            ],
+        );
         assert_eq!(
             c.data_dir,
-            PathBuf::from("C:\\L").join("webview-browser-mcp").join("browser-data")
+            PathBuf::from("C:\\L")
+                .join("webview-browser-mcp")
+                .join("browser-data")
         );
     }
 
@@ -221,7 +261,13 @@ mod tests {
 
     #[test]
     fn the_old_mcp_browser_variables_are_not_read_any_more() {
-        let c = cfg(&[], &[("MCP_BROWSER_VISION", "1"), ("MCP_BROWSER_DATA_DIR", "D:\\old")]);
+        let c = cfg(
+            &[],
+            &[
+                ("MCP_BROWSER_VISION", "1"),
+                ("MCP_BROWSER_DATA_DIR", "D:\\old"),
+            ],
+        );
         assert!(!c.vision);
         assert_ne!(c.data_dir, PathBuf::from("D:\\old"));
     }
@@ -244,7 +290,10 @@ mod tests {
         let c = cfg(&["--vision"], &[]);
         assert_eq!(
             c.browser_settings(),
-            BrowserSettings { vision: true, ..BrowserSettings::default() }
+            BrowserSettings {
+                vision: true,
+                ..BrowserSettings::default()
+            }
         );
     }
 }

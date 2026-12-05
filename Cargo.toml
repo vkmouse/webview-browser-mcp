@@ -2,6 +2,8 @@
 name = "webview-browser-mcp"
 version = "0.1.0"
 edition = "2021"
+description = "內建瀏覽器視窗（WebView2 / WebKitGTK）的 stdio MCP server"
+publish = false
 
 [[bin]]
 name = "webview-browser-mcp"

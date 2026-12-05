@@ -23,6 +23,12 @@ mod config;
 mod models;
 mod stdio;
 
+/// 啟動階段的錯誤一律走這裡：印出原因後結束，格式才一致（log 走 stderr，stdout 只留給協定）。
+fn fatal(msg: impl std::fmt::Display) -> ! {
+    eprintln!("[startup] {msg}");
+    std::process::exit(1)
+}
+
 fn main() {
     #[cfg(target_os = "linux")]
     browser::platform::prepare_process();
@@ -33,10 +39,7 @@ fn main() {
             println!("{}", config::USAGE);
             return;
         }
-        Err(e) => {
-            eprintln!("[startup] {e}");
-            std::process::exit(1);
-        }
+        Err(e) => fatal(e),
     };
 
     let rt = tokio::runtime::Builder::new_multi_thread()
@@ -59,20 +62,15 @@ fn run(cfg: config::Config, rt: tokio::runtime::Runtime) -> ! {
     );
     #[cfg(target_os = "linux")]
     if let Err(e) = browser::platform::check_display() {
-        eprintln!("[startup] {e}");
-        std::process::exit(1);
+        fatal(e);
     }
     match browser::window::BrowserApp::create(cfg.browser_settings(), cfg.data_dir.clone()) {
         Ok(app) => app.run(move |bridge| rt.block_on(stdio::serve(bridge))),
-        Err(e) => {
-            eprintln!("[startup] 瀏覽器視窗無法建立：{e}");
-            std::process::exit(1);
-        }
+        Err(e) => fatal(format!("瀏覽器視窗無法建立：{e}")),
     }
 }
 
 #[cfg(not(any(windows, target_os = "linux")))]
 fn run(_cfg: config::Config, _rt: tokio::runtime::Runtime) -> ! {
-    eprintln!("[startup] webview-browser-mcp 只支援 Windows（WebView2）與 Linux（WebKitGTK）。");
-    std::process::exit(1);
+    fatal("webview-browser-mcp 只支援 Windows（WebView2）與 Linux（WebKitGTK）。")
 }

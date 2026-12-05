@@ -12,10 +12,10 @@ use serde_json::Value;
 use tao::event_loop::EventLoopProxy;
 use wry::WebView;
 
+use crate::browser::bridge::ToolBridge;
 use crate::browser::domain::events::UserEvent;
 use crate::browser::domain::models::StateSnapshot;
 use crate::browser::engine::service::Host;
-use crate::browser::bridge::ToolBridge;
 use crate::browser::platform;
 use crate::browser::shell::layout;
 use crate::browser::ui_bridge;
