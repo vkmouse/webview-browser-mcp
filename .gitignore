@@ -1,0 +1,23 @@
+# 白名單模式：先忽略全部，再放行目前的 Rust 與 Vue 專案
+# （browser-data/ 內有登入狀態與 cookie，白名單模式下不會被收進 git）
+/*
+!/.gitignore
+!/build.bat
+!/README.md
+!/WebView2Loader.dll
+!/Cargo.toml
+!/Cargo.lock
+!/src/
+!/browser-ui/
+
+# 瀏覽器面板（Vue）。dist/ 是 build 出來的，由 build.bat 產生後在 Rust 編譯時內嵌進執行檔。
+/browser-ui/*
+!/browser-ui/src/
+!/browser-ui/env.d.ts
+!/browser-ui/index.html
+!/browser-ui/package.json
+!/browser-ui/package-lock.json
+!/browser-ui/tsconfig.app.json
+!/browser-ui/tsconfig.json
+!/browser-ui/tsconfig.node.json
+!/browser-ui/vite.config.ts

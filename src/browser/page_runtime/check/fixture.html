@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Runtime check page</title>
+<style>
+  body { font: 14px sans-serif; margin: 8px; }
+  .hidden { display: none; }
+  section, article, nav, header, footer, main { margin: 4px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tiny Shop</h1>
+  <nav aria-label="Main menu">
+    <ul>
+      <li><a href="/home">Home</a></li>
+      <li><a href="/products">Products</a></li>
+      <li><a href="/about">About us</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section aria-label="Search">
+    <form onsubmit="return false">
+      <label for="q">Search products</label>
+      <input id="q" type="text" placeholder="Type a product name" value="">
+      <button type="submit">Go</button>
+    </form>
+  </section>
+
+  <section aria-label="Results">
+    <h2>Results</h2>
+    <ul>
+      <li><article><h3>Red shoes</h3><p>Comfortable red shoes for running.</p>
+        <a href="/p/1">View Red shoes</a> <button>Add Red shoes to cart</button></article></li>
+      <li><article><h3>Blue jacket</h3><p>Warm jacket, waterproof.</p>
+        <a href="/p/2">View Blue jacket</a> <button>Add Blue jacket to cart</button></article></li>
+      <li><article><h3>Green hat</h3><p>A hat for the summer.</p>
+        <a href="/p/3">View Green hat</a> <button>Add Green hat to cart</button></article></li>
+    </ul>
+  </section>
+
+  <div class="hidden"><button>Hidden button</button><p>Secret text nobody sees</p></div>
+
+  <section aria-label="Newsletter">
+    <p>Get our newsletter</p>
+    <input type="checkbox" id="news"><label for="news">Subscribe</label>
+    <select aria-label="Frequency"><option>Daily</option><option>Weekly</option></select>
+  </section>
+
+  <div onclick="document.title = 'clicked'" id="card" style="padding:4px;border:1px solid #888">
+    <span>Clickable card with <b>nested</b> text</span>
+  </div>
+
+  <div id="dyn"></div>
+</main>
+
+<footer>
+  <a href="/terms">Terms of service</a>
+  <p>© 2026 Tiny Shop. All rights reserved.</p>
+</footer>
+</body>
+</html>

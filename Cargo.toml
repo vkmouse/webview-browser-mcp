@@ -1,0 +1,42 @@
+[package]
+name = "webview-browser-mcp"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "webview-browser-mcp"
+path = "src/main.rs"
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-util", "io-std", "sync", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["clock"] }
+base64 = "0.22"
+
+# 內建瀏覽器視窗：Windows 用 WebView2、Linux 用 WebKitGTK（都透過 wry / tao）。
+# 其他平台（例如 macOS）只編純邏輯與測試。
+[target.'cfg(any(windows, target_os = "linux"))'.dependencies]
+wry = "0.55"
+tao = "0.35"
+include_dir = "0.7"
+
+# Windows：截圖 / 座標點擊直接呼叫 WebView2 的 DevTools 協定；版本要跟 wry 用的一致（Cargo.lock 裡已經有）。
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.38"
+windows = "0.61"
+
+# Linux：gtk / webkit2gtk 的版本要跟 wry 用的一致（Cargo.lock 裡已經有）。
+# image 只用來把 WebKit 的截圖縮小並編成 JPEG（沒有 DevTools 協定可用）。
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
+webkit2gtk = "2.0"
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+
+[dev-dependencies]
+# 讓測試可以暫停時鐘（#[tokio::test(start_paused = true)]），逾時測試才不用真的等。
+tokio = { version = "1", features = ["test-util"] }
+
+[profile.release]
+opt-level = "s"
+strip = true

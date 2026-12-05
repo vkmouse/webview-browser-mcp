@@ -1,0 +1,38 @@
+:root {
+  color-scheme: dark;
+
+  --bg: #16181d;
+  --bg-raised: #1d2027;
+  --border: #2c3039;
+  --border-faint: #22262e;
+  --text: #dfe3ea;
+  --text-dim: #8a93a3;
+  --accent: #7aa7ff;
+  --ok: #4cc38a;
+  --busy: #e5b04a;
+  --error: #f0686b;
+
+  --mono: 'Cascadia Mono', Consolas, 'Courier New', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    12px/1.4 'Segoe UI',
+    'Microsoft JhengHei UI',
+    system-ui,
+    sans-serif;
+}
